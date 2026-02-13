@@ -71,8 +71,23 @@
     const percentage = total > 0 ? Math.round((current / total) * 100) : 0;
     
     indicator.innerHTML = `
-      <div style="margin-bottom: 8px; font-size: 16px; font-weight: 600;">
-        🔄 Extracting Comments...
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="font-size: 16px; font-weight: 600;">
+          🔄 Extracting Comments...
+        </div>
+        <button id="stop-extraction-btn" style="
+          background: rgba(255,255,255,0.2);
+          border: 1px solid rgba(255,255,255,0.4);
+          color: white;
+          padding: 4px 12px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 600;
+          transition: all 0.2s;
+        " onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+          ⏹ Stop
+        </button>
       </div>
       <div style="margin-bottom: 8px; font-size: 13px; opacity: 0.95;">
         ${status || `${current} / ${total}`}
@@ -83,6 +98,21 @@
         </div>
       ` : ''}
     `;
+    
+    // Add click event to stop button
+    const stopBtn = indicator.querySelector('#stop-extraction-btn');
+    if (stopBtn) {
+      stopBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        shouldStop = true;
+        stopBtn.disabled = true;
+        stopBtn.style.opacity = '0.5';
+        stopBtn.style.cursor = 'not-allowed';
+        stopBtn.textContent = '⏹ Stopping...';
+        console.log('🛑 Stop requested from on-page indicator');
+      };
+    }
   }
 
   // Remove on-page indicator
