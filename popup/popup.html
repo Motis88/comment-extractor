@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comment Extractor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <h1>Comment Extractor</h1>
+    </div>
+    
+    <div id="platform-info" class="info-section"></div>
+    
+    <div class="controls">
+      <button id="extract-btn" class="btn btn-primary">Extract Comments</button>
+      <button id="stop-btn" class="btn btn-stop" style="display: none;">⏹ Stop Extraction</button>
+      <button id="clear-btn" class="btn btn-secondary" disabled>Clear Data</button>
+    </div>
+    
+    <div id="progress-section" class="progress-section" style="display: none;">
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="progress-text" class="progress-text"></div>
+    </div>
+    
+    <div id="results-section" class="results-section" style="display: none;">
+      <div class="results-header">
+        <span id="results-count" class="results-count"></span>
+        <span id="extraction-date" class="extraction-date"></span>
+      </div>
+      
+      <div class="preview-table-container">
+        <table id="preview-table" class="preview-table">
+          <thead>
+            <tr>
+              <th>Author</th>
+              <th>Comment</th>
+              <th>Date</th>
+              <th>Likes</th>
+              <th>Depth</th>
+            </tr>
+          </thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+      
+      <div class="export-controls">
+        <button id="export-csv-btn" class="btn btn-export">Export CSV</button>
+        <button id="export-xlsx-btn" class="btn btn-export">Export XLSX</button>
+      </div>
+    </div>
+    
+    <div id="error-section" class="error-section" style="display: none;">
+      <div id="error-message" class="error-message"></div>
+    </div>
+  </div>
+  
+  <script src="../libs/xlsx.full.min.js"></script>
+  <script src="../utils/exporter.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

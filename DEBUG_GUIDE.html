@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מדריך דיבאגינג - Comment Extractor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            text-align: center;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .alert h2 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .alert p {
+            color: #856404;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .steps {
+            background: #e8f4fd;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .steps h2 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .step {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-right: 4px solid #1a73e8;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #1a73e8;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .step h3 {
+            display: inline-block;
+            color: #333;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: #666;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 10px 0;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border: 2px solid #0c5460;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-right: 20px;
+            color: #0c5460;
+            line-height: 1.8;
+        }
+
+        .checklist {
+            background: #d4edda;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checklist h3 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+
+        .checklist label {
+            display: block;
+            color: #155724;
+            margin-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checklist input[type="checkbox"] {
+            margin-left: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .console-example {
+            background: #263238;
+            color: #aed581;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+        }
+
+        .console-example .emoji {
+            margin-left: 5px;
+        }
+
+        .console-example .error {
+            color: #ef5350;
+        }
+
+        .console-example .success {
+            color: #66bb6a;
+        }
+
+        .console-example .warning {
+            color: #ffa726;
+        }
+
+        .contact-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .contact-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .contact-box p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1a73e8;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #1557b0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 מדריך דיבאגינג - Comment Extractor v2.1</h1>
+        
+        <div class="alert">
+            <h2>⚠️ הבעיה: רק 57 תגובות מתוך 1000+</h2>
+            <p>הוספתי <strong>לוגינג מפורט</strong> כדי לזהות את הבעיה האמיתית.</p>
+            <p>אנא עקוב אחרי ההוראות למטה כדי שנוכל לתקן את זה פעם אחת ולתמיד! 🎯</p>
+        </div>
+
+        <div class="steps">
+            <h2>📝 מה לעשות עכשיו (חשוב מאוד!):</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <h3>טען מחדש את התוסף</h3>
+                <p>עבור ל-<span class="highlight">chrome://extensions/</span> (או edge://extensions/)</p>
+                <p>מצא את <strong>Comment Extractor</strong> ולחץ על 🔄 <strong>Reload</strong></p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <h3>פתח פוסט פייסבוק עם הרבה תגובות</h3>
+                <p>בחר פוסט שאתה יודע שיש בו 500+ תגובות</p>
+                <p>עדיף פוסט ציבורי שאתה יכול לגלול ולראות שיש הרבה תגובות</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <h3>פתח את Console (קונסול המפתחים)</h3>
+                <p>לחץ <span class="highlight">F12</span> או <span class="highlight">Ctrl+Shift+I</span></p>
+                <p>לחץ על הטאב <strong>"Console"</strong> (קונסול)</p>
+                <div class="code-block">
+                    או לחיצה ימנית על הדף → Inspect → Console
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <h3>הפעל את התוסף</h3>
+                <p>לחץ על אייקון התוסף בסרגל הכלים → <strong>Extract Comments</strong></p>
+                <p><strong>אל תסגור את ה-Console!</strong> צפה בלוגים שמופיעים</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <h3>צפה ותעד את הלוגים</h3>
+                <p>תראה הודעות מפורטות עם אמוג'י:</p>
+                <div class="console-example">
+<span class="emoji">🔍</span> Starting Facebook comment expansion...<br>
+<span class="emoji">📊</span> Found 57 [role="article"] elements<br>
+<span class="emoji">🔎</span> Scanning 245 visible buttons (512 total)<br>
+<span class="emoji">🎯</span> Found replies button: "View 3 more replies..."<br>
+<span class="success emoji">✅</span> Successfully clicked replies button #1<br>
+<span class="emoji">📝</span> Sample button texts: ["Like", "Comment", "Share"...]<br>
+<span class="warning emoji">⏭️</span> No matching buttons found (retry 15/50)<br>
+<span class="emoji">🏁</span> Expansion complete: 12 buttons clicked, 85 [role="article"] found
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">6</span>
+                <h3>העתק את הפלט מה-Console</h3>
+                <p>לחיצה ימנית בתוך ה-Console → <strong>Select All</strong> → <strong>Copy</strong></p>
+                <p>או: Ctrl+A (בחר הכל) → Ctrl+C (העתק)</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">7</span>
+                <h3>שתף איתי את הלוגים!</h3>
+                <p>הדבק את הלוגים בתשובה שלך</p>
+                <p>זה יעזור לי לראות <strong>בדיוק</strong> מה קורה ולמה התוסף לא מוצא עוד תגובות</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>🎯 מה אני מחפש בלוגים:</h3>
+            <ul>
+                <li><strong>כמה כפתורים נמצאו?</strong> - "Scanning X visible buttons"</li>
+                <li><strong>איזה טקסטים על הכפתורים?</strong> - "Sample button texts"</li>
+                <li><strong>כמה כפתורים נלחצו?</strong> - "Successfully clicked button #X"</li>
+                <li><strong>למה הלולאה נעצרה?</strong> - "No matching buttons" vs "Limit reached"</li>
+                <li><strong>כמה [role="article"] נמצאו?</strong> - לעומת כמה תגובות תקינות</li>
+            </ul>
+        </div>
+
+        <div class="checklist">
+            <h3>✅ רשימת בדיקה:</h3>
+            <label>
+                <input type="checkbox"> טענתי מחדש את התוסף (Reload)
+            </label>
+            <label>
+                <input type="checkbox"> פתחתי פוסט עם הרבה תגובות (500+)
+            </label>
+            <label>
+                <input type="checkbox"> פתחתי את ה-Console (F12)
+            </label>
+            <label>
+                <input type="checkbox"> הפעלתי את החילוץ
+            </label>
+            <label>
+                <input type="checkbox"> העתקתי את הלוגים מה-Console
+            </label>
+            <label>
+                <input type="checkbox"> מוכן לשתף את הלוגים
+            </label>
+        </div>
+
+        <div class="contact-box">
+            <h3>📊 דוגמה למה שאני צריך:</h3>
+            <div class="console-example" style="text-align: right; direction: rtl;">
+                משהו כמו:<br><br>
+                "🔍 Starting Facebook comment expansion...<br>
+                📊 Found 57 [role="article"] elements<br>
+                🔎 Scanning 150 visible buttons<br>
+                📝 Sample button texts: ['Like', 'Comment', 'Share', ...]<br>
+                ⏭️ No matching buttons found (retry 1/50)<br>
+                ..."
+            </div>
+            <p><strong>כשתשתף איתי את הלוגים, אוכל לזהות את הבעיה המדויקת ולתקן אותה! 🎯</strong></p>
+        </div>
+    </div>
+</body>
+</html>
